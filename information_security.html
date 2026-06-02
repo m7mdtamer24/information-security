@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>كويز أمن المعلومات — ELC432</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0e17;
+  --surface: #1a1929;
+  --surface2: #23223a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --accent: #7c6af7;
+  --accent2: #a594f9;
+  --accent-glow: rgba(124,106,247,0.25);
+  --text: #f0eeff;
+  --text2: #9b96c4;
+  --text3: #6b6594;
+  --green: #4ade80;
+  --green-bg: rgba(74,222,128,0.1);
+  --green-border: rgba(74,222,128,0.3);
+  --red: #f87171;
+  --red-bg: rgba(248,113,113,0.1);
+  --red-border: rgba(248,113,113,0.3);
+}
+
+body {
+  font-family: 'Cairo', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 640px;
+}
+
+.logo {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.logo-badge {
+  display: inline-block;
+  background: var(--surface2);
+  border: 0.5px solid var(--border2);
+  border-radius: 99px;
+  padding: 6px 18px;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 10px;
+}
+
+.logo h1 {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.logo p {
+  font-size: 14px;
+  color: var(--text3);
+}
+
+.sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+
+.sheet-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 16px;
+  padding: 1.1rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  text-align: center;
+}
+
+.sheet-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+  transform: translateY(-2px);
+}
+
+.sheet-card.active {
+  border: 1.5px solid var(--accent);
+  background: var(--surface2);
+  box-shadow: 0 0 0 4px var(--accent-glow);
+}
+
+.sheet-card .icon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.sheet-card .s-name {
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 3px;
+}
+
+.sheet-card .s-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.sheet-card .s-count {
+  font-size: 12px;
+  color: var(--accent2);
+  background: rgba(124,106,247,0.12);
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+
+.start-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+
+.start-btn:hover { background: #6a59e0; transform: translateY(-1px); }
+.start-btn:disabled { background: var(--surface2); color: var(--text3); cursor: not-allowed; box-shadow: none; transform: none; }
+
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.q-counter { font-size: 13px; color: var(--text2); }
+
+.sheet-tag {
+  font-size: 12px;
+  background: rgba(124,106,247,0.15);
+  color: var(--accent2);
+  padding: 3px 12px;
+  border-radius: 99px;
+}
+
+.progress-track {
+  height: 5px;
+  background: var(--surface2);
+  border-radius: 99px;
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 99px;
+  transition: width 0.35s ease;
+}
+
+.q-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 20px;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.q-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 1rem;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 0.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: right;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.opt:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface2);
+}
+
+.opt:disabled { cursor: not-allowed; }
+
+.opt.correct {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.opt.wrong {
+  border-color: var(--red-border);
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.opt.reveal {
+  border-color: var(--green-border);
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.opt-letter {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  border: 0.5px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.feedback-box {
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.feedback-box.correct { background: var(--green-bg); color: var(--green); border: 0.5px solid var(--green-border); display: block; }
+.feedback-box.wrong { background: var(--red-bg); color: var(--red); border: 0.5px solid var(--red-border); display: block; }
+
+.next-btn {
+  width: 100%;
+  padding: 13px;
+  border: 0.5px solid var(--border2);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: none;
+}
+
+.next-btn:hover { background: var(--surface2); border-color: var(--accent); color: var(--accent2); }
+.next-btn.visible { display: block; }
+
+.result-wrap {
+  text-align: center;
+  padding: 1rem 0 2rem;
+}
+
+.result-emoji { font-size: 60px; margin-bottom: 10px; }
+
+.score-ring {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) 0%, transparent 0%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  position: relative;
+}
+
+.score-ring::before {
+  content: '';
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.score-inner {
+  position: relative;
+  z-index: 1;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.result-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.result-sub {
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 1.5rem;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 10px;
+}
+
+.stat-val {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+.btn-row { display: flex; gap: 10px; justify-content: center; }
+
+.btn-primary {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-primary:hover { background: #6a59e0; }
+
+.btn-ghost {
+  padding: 12px 24px;
+  border: 0.5px solid var(--border2);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-ghost:hover { background: var(--surface2); }
+
+@media (max-width: 480px) {
+  .sheet-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet-card { padding: 0.9rem 0.7rem; }
+  .sheet-card .s-title { font-size: 13px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="app"></div>
+</div>
+
+<script>
+const Q = {
+  sheet2: [
+    {q:"What is the main goal of computer security?",opts:["Increase speed","Protect information and resources","Improve graphics","Reduce storage"],ans:1},
+    {q:"Computer security is mainly concerned with:",opts:["Increasing system speed","Protecting systems and data from unauthorized actions","Improving user interface","Reducing storage usage"],ans:1},
+    {q:"Which of the following is NOT an importance of computer security?",opts:["Protect sensitive data","Prevent system damage","Increase hardware size","Maintain system reliability"],ans:2},
+    {q:"The acronym CIA stands for:",opts:["Control, Integrity, Access","Confidentiality, Integrity, Availability","Control, Information, Access","Confidentiality, Information, Access"],ans:1},
+    {q:"Which is NOT part of the CIA triad?",opts:["Confidentiality","Integrity","Availability","Authentication"],ans:3},
+    {q:"Confidentiality means:",opts:["Data is always available","Data is not changed","Only authorized users can access data","Data is deleted safely"],ans:2},
+    {q:"Information security is defined as being about how to:",opts:["Increase network bandwidth","Create unsolicited email lists","Prevent, fail, or detect attacks","Only monitor passive attacks"],ans:2},
+    {q:"Which term describes a weakness in a security system that could be exploited to cause harm?",opts:["Threat","Vulnerability","Attack","Spam"],ans:1},
+    {q:"A weakness in a security system that could be exploited to cause loss or harm is defined as a:",opts:["Threat","Attack","Control","Vulnerability"],ans:3},
+    {q:"What is the primary purpose of a computer virus?",opts:["To reduce network bandwidth","To act as a recovery tool for data","To infect vulnerable systems, gain control, and steal data","To send unsolicited advertisements to a mailing list"],ans:2},
+    {q:"Which security goal ensures that computer-related assets are accessed only by authorized parties?",opts:["Integrity","Availability","Confidentiality","Authenticity"],ans:2},
+    {q:'"Denial of Service" is often considered the opposite of which security principle?',opts:["Confidentiality","Integrity","Availability","Secrecy"],ans:2},
+    {q:"Modification of an asset is primarily a violation of which security goal?",opts:["Confidentiality","Integrity","Availability","Privacy"],ans:1},
+    {q:'Which is an example of a "Technical Control" used for defense?',opts:["Security policies and guidelines","Locks and human guards","Encryption and firewalls","Laws and regulations"],ans:2},
+    {q:"In which attack does an unauthorized party gain access but does not tamper (e.g., wiretapping)?",opts:["Interruption","Modification","Interception","Fabrication"],ans:2},
+    {q:"An attack where a legitimate message is altered or database values changed is known as:",opts:["Passive attack","Modification","Interception","Interruption"],ans:1},
+    {q:"Which technique is commonly used to achieve confidentiality?",opts:["Backup","Encryption","Compression","Formatting"],ans:1},
+    {q:"Preventing unauthorized modification of data is related to:",opts:["Confidentiality","Integrity","Availability","Accessibility"],ans:1},
+    {q:"An attack occurs when:",opts:["A system crashes","A vulnerability is fixed","A threat exploits a vulnerability","Data is encrypted"],ans:2},
+    {q:"Passive attacks are characterized by:",opts:["Data modification","System destruction","No data change","Data deletion"],ans:2},
+    {q:"Active attacks:",opts:["Do not affect systems","Only observe data","Modify or disrupt systems","Are always undetectable"],ans:2},
+    {q:"Software vulnerabilities include:",opts:["Water damage","Bugs","Fire","Theft"],ans:1},
+    {q:"Data vulnerability includes:",opts:["Hardware failure","Data loss or modification","Power outage","Device damage"],ans:1},
+    {q:"Which is the BEST example of fabrication?",opts:["Deleting a file","Modifying a database record","Adding fake transactions","Blocking access"],ans:2},
+    {q:"Which attack type is hardest to detect?",opts:["Active","Passive","DoS","Modification"],ans:1},
+    {q:"Which is technical control?",opts:["Security policy","Guard","Password system","Contract"],ans:2},
+    {q:"A system working correctly but inaccessible due to overload violates:",opts:["Confidentiality","Integrity","Availability","Authentication"],ans:2},
+    {q:"Which is the BEST example of a passive attack?",opts:["Changing system file","Sending fake messages","Monitoring network traffic","Deleting data"],ans:2},
+    {q:"Which of the following is an example of fabrication?",opts:["Deleting data","Monitoring traffic","Adding fake records","Blocking users"],ans:2},
+    {q:"Sending many requests to crash a server is:",opts:["Interception","Fabrication","Denial of Service (DoS)","Monitoring"],ans:2}
+  ],
+  sheet3: [
+    {q:"The main characteristic of a virus is:",opts:["Encryption","Self-replication","Backup","Compression"],ans:1},
+    {q:"A virus attaches to:",opts:["Hardware","Host file","Network cable","CPU"],ans:1},
+    {q:"Malware includes:",opts:["Virus","Worm","Trojan","All of the above"],ans:3},
+    {q:"Virus payload means:",opts:["Spread method","Harmful action","Detection","Storage"],ans:1},
+    {q:"Boot virus infects:",opts:["Files","Memory","Boot sector","Network"],ans:2},
+    {q:"Macro virus infects:",opts:["Hardware","Documents","CPU","RAM"],ans:1},
+    {q:"Virus spreads mainly through:",opts:["Power supply","Email attachments","Monitor","Printer"],ans:1},
+    {q:"Confidentiality is affected by:",opts:["Data leak","Crash","Delay","Backup"],ans:0},
+    {q:"Integrity is affected by:",opts:["Access","Modification","Speed","Storage"],ans:1},
+    {q:"Availability is affected by:",opts:["DoS attack","Encryption","Backup","Password"],ans:0},
+    {q:"Virus activation occurs when:",opts:["Installed","Executed","Deleted","Copied"],ans:1},
+    {q:"Antivirus detects using:",opts:["Colors","Signatures","Speed","RAM"],ans:1},
+    {q:"Which spreads automatically?",opts:["Virus","Worm","Trojan","Firewall"],ans:1},
+    {q:"Trojan is:",opts:["Self-replicating","Hidden malicious program","Antivirus","Backup"],ans:1},
+    {q:"Virus hides to:",opts:["Speed up","Avoid detection","Save memory","Help the user"],ans:1},
+    {q:"USB spreads virus by:",opts:["Internet","Files","RAM","CPU"],ans:1},
+    {q:"Downloading unsafe software leads to:",opts:["Safety","Infection","Speed","Backup"],ans:1},
+    {q:"System crash affects:",opts:["Confidentiality","Integrity","Availability","Privacy"],ans:2},
+    {q:"Data corruption affects:",opts:["Confidentiality","Integrity","Availability","Speed"],ans:1},
+    {q:"Best prevention:",opts:["Open unknown files","Update antivirus","Disable security","Ignore warnings"],ans:1},
+    {q:"Virus needs a host file:",opts:["Yes","No"],ans:0},
+    {q:"Firewall role:",opts:["Spread virus","Block threats","Delete data","Increase speed"],ans:1}
+  ],
+  sheet4: [
+    {q:"Cybersecurity architecture is mainly concerned with:",opts:["Cooking data","Protecting system structure","Deleting files","Increasing speed"],ans:1},
+    {q:"Cybersecurity in financial systems focuses on:",opts:["Games","Protecting transactions","Printing","Storage only"],ans:1},
+    {q:"In healthcare systems, cybersecurity protects:",opts:["Movies","Patient data","Music","Images only"],ans:1},
+    {q:"Communication system security ensures:",opts:["Fast typing","Screen brightness","Secure data transmission","Keyboard use"],ans:2},
+    {q:"Government cybersecurity focuses on:",opts:["Entertainment","National data protection","Gaming","Speed"],ans:1},
+    {q:"Industrial cybersecurity protects:",opts:["Industrial control systems","Social media","Emails only","Printers"],ans:0},
+    {q:"Cloud security deals with:",opts:["Local storage only","Screens","Keyboard issues","Distributed systems protection"],ans:3},
+    {q:"Human factors in security include:",opts:["Hardware only","User behavior","CPU speed","RAM size"],ans:1},
+    {q:"Risk management means:",opts:["Identifying and reducing risks","Ignoring threats","Deleting data","Increasing errors"],ans:0},
+    {q:"Threat modeling is used to:",opts:["Create viruses","Analyze possible attacks","Delete files","Speed up system"],ans:1},
+    {q:"Security monitoring is used for:",opts:["Watching movies","Detecting attacks","Printing","Storage"],ans:1},
+    {q:"Incident response means:",opts:["Ignoring attack","Deleting system","Responding to security events","Restarting PC"],ans:2},
+    {q:"Zero Trust model assumes:",opts:["Trust everyone","No implicit trust","Trust insiders only","No security"],ans:1},
+    {q:"Emerging trends include:",opts:["Ignoring AI","Using AI in security","Removing protection","Slowing systems"],ans:1},
+    {q:"Cloud systems increase:",opts:["Simplicity only","Complexity and shared responsibility","Speed only","No risk"],ans:1},
+    {q:"Distributed systems require:",opts:["No security","Single device control","Coordinated protection","No monitoring"],ans:2},
+    {q:"Security operations include:",opts:["Cooking","Monitoring and response","Gaming","Printing"],ans:1},
+    {q:"A major challenge in cybersecurity is:",opts:["No data","Increasing threats","No users","No systems"],ans:1},
+    {q:"AI helps in cybersecurity by:",opts:["Slowing system","Detecting patterns","Deleting data","Ignoring threats"],ans:1},
+    {q:"Best security practice is:",opts:["Ignore updates","Share passwords","Disable protection","Continuous monitoring"],ans:3}
+  ]
+};
+
+const LETTERS = ['A','B','C','D'];
+let state = { screen:'home', selected:null, questions:[], idx:0, correct:0, wrong:0, answered:false };
+
+function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
+
+function getQ(key){
+  if(key==='all'){
+    return shuffle([
+      ...Q.sheet2.map(q=>({...q,sheet:'Sheet 2'})),
+      ...Q.sheet3.map(q=>({...q,sheet:'Sheet 3'})),
+      ...Q.sheet4.map(q=>({...q,sheet:'Sheet 4'}))
+    ]);
+  }
+  const map={sheet2:'Sheet 2',sheet3:'Sheet 3',sheet4:'Sheet 4'};
+  return shuffle(Q[key].map(q=>({...q,sheet:map[key]})));
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen==='home') renderHome(app);
+  else if(state.screen==='quiz') renderQuiz(app);
+  else renderResult(app);
+}
+
+function renderHome(app){
+  const sheets = [
+    {key:'sheet2',icon:'🔐',name:'Sheet 2',title:'أساسيات أمن الكمبيوتر',count:Q.sheet2.length},
+    {key:'sheet3',icon:'🦠',name:'Sheet 3',title:'الفيروسات والـ Malware',count:Q.sheet3.length},
+    {key:'sheet4',icon:'🛡️',name:'Sheet 4',title:'تطبيقات الأمن السيبراني',count:Q.sheet4.length},
+    {key:'all',icon:'⚡',name:'الكل مع بعض',title:'كل الأسئلة عشوائي',count:Q.sheet2.length+Q.sheet3.length+Q.sheet4.length}
+  ];
+  app.innerHTML = `
+    <div class="logo">
+      <div class="logo-badge">ELC432 — Delta Higher Institute</div>
+      <h1>كويز أمن المعلومات</h1>
+      <p>اختار الشيت اللي عايز تذاكر منه</p>
+    </div>
+    <div class="sheet-grid">
+      ${sheets.map(s=>`
+        <div class="sheet-card${state.selected===s.key?' active':''}" onclick="sel('${s.key}')">
+          <div class="icon">${s.icon}</div>
+          <div class="s-name">${s.name}</div>
+          <div class="s-title">${s.title}</div>
+          <div class="s-count">${s.count} سؤال</div>
+        </div>`).join('')}
+    </div>
+    <button class="start-btn" onclick="start()" ${!state.selected?'disabled':''}>ابدأ الكويز ←</button>
+  `;
+}
+
+function renderQuiz(app){
+  const q = state.questions[state.idx];
+  const total = state.questions.length;
+  const pct = Math.round((state.idx/total)*100);
+  app.innerHTML = `
+    <div class="quiz-header">
+      <span class="q-counter">سؤال ${state.idx+1} / ${total}</span>
+      <span class="sheet-tag">${q.sheet}</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="pf" style="width:${pct}%"></div></div>
+    <div class="q-card"><p class="q-text">${q.q}</p></div>
+    <div class="options">
+      ${q.opts.map((o,i)=>`
+        <button class="opt" id="o${i}" onclick="pick(${i})" ${state.answered?'disabled':''}>
+          <span class="opt-letter">${LETTERS[i]}</span>
+          <span>${o}</span>
+        </button>`).join('')}
+    </div>
+    <div class="feedback-box" id="fb"></div>
+    <button class="next-btn" id="nb" onclick="nxt()">
+      ${state.idx+1<total?'السؤال التالي ←':'عرض النتيجة 🏁'}
+    </button>
+  `;
+}
+
+function renderResult(app){
+  const total = state.questions.length;
+  const pct = Math.round((state.correct/total)*100);
+  const deg = Math.round(pct * 3.6);
+  const msg = pct>=80?'ممتاز! 🎉':pct>=60?'كويس! استمر 👍':'تحتاج مراجعة أكتر 💪';
+  app.innerHTML = `
+    <div class="result-wrap">
+      <div class="score-ring" style="background: conic-gradient(var(--accent) ${deg}deg, var(--surface2) ${deg}deg)">
+        <div class="score-inner">${pct}%</div>
+      </div>
+      <div class="result-title">${msg}</div>
+      <div class="result-sub">أجبت على ${total} سؤال</div>
+      <div class="stats-row">
+        <div class="stat"><div class="stat-val">${total}</div><div class="stat-lbl">إجمالي</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--green)">${state.correct}</div><div class="stat-lbl">صح ✓</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--red)">${state.wrong}</div><div class="stat-lbl">غلط ✗</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="retry()">أعد الكويز</button>
+        <button class="btn-ghost" onclick="goHome()">شيت تاني</button>
+      </div>
+    </div>
+  `;
+}
+
+function sel(k){ state.selected=k; render(); }
+
+function start(){
+  if(!state.selected) return;
+  state.questions=getQ(state.selected);
+  state.idx=0; state.correct=0; state.wrong=0; state.answered=false;
+  state.screen='quiz';
+  render();
+}
+
+function pick(i){
+  if(state.answered) return;
+  state.answered=true;
+  const q=state.questions[state.idx];
+  const ok=q.ans;
+  const right=i===ok;
+  if(right) state.correct++; else state.wrong++;
+  for(let j=0;j<q.opts.length;j++){
+    const b=document.getElementById('o'+j);
+    if(!b) continue;
+    b.disabled=true;
+    if(j===ok) b.classList.add(right&&j===i?'correct':'reveal');
+    else if(j===i) b.classList.add('wrong');
+  }
+  const fb=document.getElementById('fb');
+  fb.className='feedback-box '+(right?'correct':'wrong');
+  fb.innerHTML=right?'✓ إجابة صحيحة!':'✗ غلط! الإجابة الصحيحة: <strong>'+LETTERS[ok]+') '+q.opts[ok]+'</strong>';
+  const nb=document.getElementById('nb');
+  if(nb) nb.classList.add('visible');
+}
+
+function nxt(){
+  state.idx++;
+  if(state.idx>=state.questions.length){ state.screen='result'; }
+  state.answered=false;
+  render();
+}
+
+function retry(){
+  state.questions=shuffle(state.questions);
+  state.idx=0; state.correct=0; state.wrong=0; state.answered=false;
+  state.screen='quiz'; render();
+}
+
+function goHome(){ state.screen='home'; render(); }
+
+render();
+</script>
+</body>
+</html>
